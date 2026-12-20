@@ -24,12 +24,7 @@ for (const entry of await readdir(path.join(root, 'packages'), { withFileTypes: 
 manifests.sort((a, b) => a.name.localeCompare(b.name));
 const packages = manifests.map((pkg) => pkg.name);
 const runtimePackages = manifests
-  .filter(
-    (pkg) =>
-      !pkg.bin &&
-      !pkg.name.endsWith('-mcp-server') &&
-      pkg.name !== '@reaatech/prompt-version-control-server',
-  )
+  .filter((pkg) => !pkg.bin && !pkg.name.endsWith('-mcp-server') && pkg.name !== '@reaatech/prompt-version-control-server')
   .map((pkg) => pkg.name);
 
 try {
@@ -46,10 +41,7 @@ try {
 
   const consumer = path.join(temporary, 'consumer');
   await mkdir(consumer);
-  await writeFile(
-    path.join(consumer, 'package.json'),
-    JSON.stringify({ private: true, type: 'module' }),
-  );
+  await writeFile(path.join(consumer, 'package.json'), JSON.stringify({ private: true, type: 'module' }));
   run('npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund', ...archives], {
     cwd: consumer,
     stdio: 'inherit',
@@ -89,31 +81,15 @@ console.log('CJS imports ok');
   );
   run('node', ['cjs.cjs'], { cwd: consumer, stdio: 'inherit' });
 
-  const typeImports = packages
-    .map(
-      (name, index) =>
-        `import type * as Package${index} from ${JSON.stringify(name)};\nexport type Package${index}Exports = keyof typeof Package${index};`,
-    )
+  const typePackages = manifests.filter((pkg) => pkg.types).map((pkg) => pkg.name);
+const typeImports = typePackages
+    .map((name, index) => `import type * as Package${index} from ${JSON.stringify(name)};\nexport type Package${index}Exports = keyof typeof Package${index};`)
     .join('\n');
   const typesFile = path.join(consumer, 'types.ts');
   await writeFile(typesFile, `${typeImports}\n`);
   run(
     'pnpm',
-    [
-      'exec',
-      'tsc',
-      '--ignoreConfig',
-      '--noEmit',
-      '--strict',
-      '--skipLibCheck',
-      '--module',
-      'nodenext',
-      '--moduleResolution',
-      'nodenext',
-      '--target',
-      'es2022',
-      typesFile,
-    ],
+    ['exec', 'tsc', '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--module', 'nodenext', '--moduleResolution', 'nodenext', '--target', 'es2022', typesFile],
     { cwd: root, stdio: 'inherit' },
   );
 
