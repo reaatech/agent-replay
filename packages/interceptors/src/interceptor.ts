@@ -4,10 +4,7 @@ import { InterceptorError } from '@reaatech/agent-replay-shared';
 import type { LLMProviderAdapter } from './adapter.js';
 
 export type InterceptorInstallationPattern =
-  | 'monkey-patch'
-  | 'proxy'
-  | 'wrapper'
-  | 'framework-hook';
+  'monkey-patch' | 'proxy' | 'wrapper' | 'framework-hook';
 
 export interface InterceptorInstaller {
   detectPattern(): InterceptorInstallationPattern;

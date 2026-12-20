@@ -110,7 +110,7 @@ class StreamingTraceProcessor {
 
       // Allow garbage collection
       if (i % (chunkSize * 10) === 0) {
-        await new Promise(resolve => setImmediate(resolve));
+        await new Promise((resolve) => setImmediate(resolve));
       }
     }
   }
@@ -124,7 +124,7 @@ class StreamingTraceProcessor {
 class ParallelTraceProcessor {
   async processParallel(trace: Trace, concurrency: number = 4) {
     const chunks = this.distributeSpans(trace.spans, concurrency);
-    const results = await Promise.allSettled(chunks.map(chunk => this.processChunk(chunk)));
+    const results = await Promise.allSettled(chunks.map((chunk) => this.processChunk(chunk)));
 
     return this.mergeResults(results);
   }
@@ -162,7 +162,7 @@ class TraceCompressor {
   }
 
   private async decompressData(buffer: Buffer): Promise<string> {
-    return promisify(zlib.gunzip)(buffer).then(b => b.toString());
+    return promisify(zlib.gunzip)(buffer).then((b) => b.toString());
   }
 }
 ```
@@ -177,7 +177,7 @@ class TraceIndex {
   private byTime = new SortedMap<number, string[]>();
 
   indexTrace(trace: Trace) {
-    trace.spans.forEach(span => {
+    trace.spans.forEach((span) => {
       this.byId.set(span.id, span);
 
       if (!this.byKind.has(span.kind)) {
@@ -191,12 +191,12 @@ class TraceIndex {
 
   findByKind(kind: SpanKind): Span[] {
     const ids = this.byKind.get(kind);
-    return ids ? Array.from(ids).map(id => this.byId.get(id)!) : [];
+    return ids ? Array.from(ids).map((id) => this.byId.get(id)!) : [];
   }
 
   findInTimeRange(start: number, end: number): Span[] {
     const ids = this.byTime.range(start, end);
-    return ids.map(id => this.byId.get(id)!);
+    return ids.map((id) => this.byId.get(id)!);
   }
 }
 ```
@@ -309,7 +309,7 @@ class LRUCache<K, V> {
 // ✅ Good: Cache expensive computations
 function memoize<T extends (...args: any[]) => any>(
   fn: T,
-  resolver?: (...args: Parameters<T>) => string
+  resolver?: (...args: Parameters<T>) => string,
 ): T {
   const cache = new Map<string, ReturnType<T>>();
 
@@ -332,7 +332,7 @@ const expensiveCalculation = memoize(
     // Expensive computation
     return computeTraceStats(trace);
   },
-  trace => trace.metadata.id
+  (trace) => trace.metadata.id,
 );
 ```
 
@@ -468,7 +468,7 @@ class PerformanceBudget {
   assert(metric: string, value: number) {
     if (!this.check(metric, value)) {
       throw new Error(
-        `Performance budget exceeded: ${metric} = ${value}, limit = ${this.budgets.get(metric)}`
+        `Performance budget exceeded: ${metric} = ${value}, limit = ${this.budgets.get(metric)}`,
       );
     }
   }

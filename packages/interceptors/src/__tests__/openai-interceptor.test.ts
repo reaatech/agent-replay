@@ -335,7 +335,8 @@ describe('OpenAIInterceptor', () => {
 
       const requestEvent = session.trace.spans[0].events.find((e) => e.type === 'request');
       expect(requestEvent).toBeDefined();
-      expect((requestEvent?.data as Record<string, unknown>).apiKey).toBe('[REDACTED]');
+      if (!requestEvent) throw new Error('Missing request event');
+      expect((requestEvent.data as Record<string, unknown>).apiKey).toBe('[REDACTED]');
 
       recorder.stopRecording(session);
     });

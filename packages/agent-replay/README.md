@@ -33,11 +33,11 @@ import {
   OpenAIInterceptor,
   type Trace,
   type RecordingConfig,
-} from "@reaatech/agent-replay";
+} from '@reaatech/agent-replay';
 
 // Recording
 const engine = new RecordingEngine();
-const session = engine.startRecording({ name: "hello-world" });
+const session = engine.startRecording({ name: 'hello-world' });
 
 // Intercept OpenAI calls
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -48,11 +48,11 @@ await interceptor.install(openai);
 
 // Stop and save
 const trace = engine.stopRecording(session);
-await new LocalFileStorage("./traces").save(trace);
+await new LocalFileStorage('./traces').save(trace);
 
 // Replay (zero tokens)
 const replay = new ReplayEngine();
-const result = replay.replay(trace, { mode: "stubbed" });
+const result = replay.replay(trace, { mode: 'stubbed' });
 console.log(result.outputs);
 ```
 
@@ -60,11 +60,11 @@ console.log(result.outputs);
 
 This package re-exports the complete public API of:
 
-| Package | Contents |
-|---------|----------|
-| `@reaatech/agent-replay-core` | `RecordingEngine`, `ReplayEngine`, `PartialReplayOrchestrator`, `ReplayDebugger`, `DiffEngine`, `SemanticDiffEngine`, `RegressionDetector`, `DivergenceDetector`, `AnomalyDetector`, `LocalFileStorage`, `TraceSerializer`, `TraceComparer`, `TraceSummarizer`, `AnnotationManager`, `StreamingRecorder`, `StreamingStubEngine`, `StructuredCloneStrategy`, `SnapshotterRegistry`, `FrameworkAdapterRegistry`, `DeterminismController`, `TraceBuilder`, `migrateTrace`, `validateTraceVersion`, `runCICDCheck`, and all formatters |
-| `@reaatech/agent-replay-interceptors` | `OpenAIInterceptor`, `AnthropicInterceptor`, `BaseInterceptor`, `InterceptorRegistry`, `OpenAIAdapter`, `AnthropicAdapter`, `LLMProviderAdapter` |
-| `@reaatech/agent-replay-shared` | `Trace`, `Span`, `Event`, `Checkpoint`, `SerializedState`, `LLMRequest`, `LLMResponse`, `StreamChunk`, `RecordedStream`, `RecordingConfig`, `ReplayConfig`, `AgentReplayError`, `RecordingFailedError`, `ReplayFailedError`, `TraceNotFoundError`, `StateCaptureError`, `DivergenceError`, `InterceptorError`, and all types and interfaces |
+| Package                               | Contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@reaatech/agent-replay-core`         | `RecordingEngine`, `ReplayEngine`, `PartialReplayOrchestrator`, `ReplayDebugger`, `DiffEngine`, `SemanticDiffEngine`, `RegressionDetector`, `DivergenceDetector`, `AnomalyDetector`, `LocalFileStorage`, `TraceSerializer`, `TraceComparer`, `TraceSummarizer`, `AnnotationManager`, `StreamingRecorder`, `StreamingStubEngine`, `StructuredCloneStrategy`, `SnapshotterRegistry`, `FrameworkAdapterRegistry`, `DeterminismController`, `TraceBuilder`, `migrateTrace`, `validateTraceVersion`, `runCICDCheck`, and all formatters |
+| `@reaatech/agent-replay-interceptors` | `OpenAIInterceptor`, `AnthropicInterceptor`, `BaseInterceptor`, `InterceptorRegistry`, `OpenAIAdapter`, `AnthropicAdapter`, `LLMProviderAdapter`                                                                                                                                                                                                                                                                                                                                                                                   |
+| `@reaatech/agent-replay-shared`       | `Trace`, `Span`, `Event`, `Checkpoint`, `SerializedState`, `LLMRequest`, `LLMResponse`, `StreamChunk`, `RecordedStream`, `RecordingConfig`, `ReplayConfig`, `AgentReplayError`, `RecordingFailedError`, `ReplayFailedError`, `TraceNotFoundError`, `StateCaptureError`, `DivergenceError`, `InterceptorError`, and all types and interfaces                                                                                                                                                                                        |
 
 See each sub-package's README for detailed API documentation:
 

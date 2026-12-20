@@ -28,8 +28,8 @@ If you're starting work on this project for the first time:
 
 ### Technology Stack
 
-- **Language**: TypeScript 5.x
-- **Runtime**: Node.js 18+
+- **Language**: TypeScript 7.x
+- **Runtime**: Node.js 22.18+
 - **Package Manager**: pnpm
 - **Testing**: Vitest
 - **Build**: tsup, esbuild
@@ -39,9 +39,9 @@ If you're starting work on this project for the first time:
 
 All packages are published under the `@reaatech/` scope:
 
-| Package                  | Path                    | Description                                  |
-| ------------------------ | ----------------------- | -------------------------------------------- |
-| `@reaatech/agent-replay` | `packages/core`         | Main package, re-exports core + interceptors |
+| Package                               | Path                    | Description                                  |
+| ------------------------------------- | ----------------------- | -------------------------------------------- |
+| `@reaatech/agent-replay`              | `packages/core`         | Main package, re-exports core + interceptors |
 | `@reaatech/agent-replay-core`         | `packages/core`         | Recording/replay engine                      |
 | `@reaatech/agent-replay-interceptors` | `packages/interceptors` | LLM provider interceptors                    |
 | `@reaatech/agent-replay-cli`          | `packages/cli`          | Command-line interface                       |

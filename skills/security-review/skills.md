@@ -149,7 +149,7 @@ class TraceSanitizer {
     const sanitized = JSON.stringify(trace);
 
     let cleaned = sanitized;
-    this.SENSITIVE_PATTERNS.forEach(pattern => {
+    this.SENSITIVE_PATTERNS.forEach((pattern) => {
       cleaned = cleaned.replace(pattern, '[REDACTED]');
     });
 
@@ -239,7 +239,7 @@ class PolicyEvaluator {
     principal: string,
     action: string,
     resource: string,
-    context: EvaluationContext
+    context: EvaluationContext,
   ): Promise<boolean> {
     const policies = await this.loadPolicies(principal, resource);
 
@@ -310,7 +310,7 @@ class AuditLogger {
       event.action === 'trace:delete' && event.actor.role === 'viewer',
     ];
 
-    return suspiciousPatterns.some(pattern => pattern);
+    return suspiciousPatterns.some((pattern) => pattern);
   }
 }
 ```
@@ -436,7 +436,7 @@ class SecurityTester {
 class GDPRCompliance {
   async handleDataSubjectRequest(
     userId: string,
-    requestType: 'access' | 'deletion' | 'portability'
+    requestType: 'access' | 'deletion' | 'portability',
   ): Promise<void> {
     switch (requestType) {
       case 'access':

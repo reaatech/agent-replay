@@ -53,7 +53,7 @@ class TraceTimelineVisualizer {
     const lanes: Lane[] = [];
     const laneEndTimes: number[] = [];
 
-    spans.forEach(span => {
+    spans.forEach((span) => {
       let assigned = false;
       for (let i = 0; i < laneEndTimes.length; i++) {
         if (span.startTime >= laneEndTimes[i]) {
@@ -84,7 +84,7 @@ class CallGraphAnalyzer {
     const edges: CallGraphEdge[] = [];
 
     // Create nodes for each span
-    trace.spans.forEach(span => {
+    trace.spans.forEach((span) => {
       nodes.set(span.id, {
         id: span.id,
         name: span.name,
@@ -95,7 +95,7 @@ class CallGraphAnalyzer {
     });
 
     // Create edges from parent-child relationships
-    trace.spans.forEach(span => {
+    trace.spans.forEach((span) => {
       if (span.parentId && nodes.has(span.parentId)) {
         edges.push({
           source: span.parentId,
@@ -147,8 +147,8 @@ class TraceMetricsAnalyzer {
   }
 
   private analyzeLLMCalls(spans: Span[]): LLMMetrics {
-    const llmSpans = spans.filter(s => s.kind === 'llm_call');
-    const durations = llmSpans.map(s => s.endTime - s.startTime);
+    const llmSpans = spans.filter((s) => s.kind === 'llm_call');
+    const durations = llmSpans.map((s) => s.endTime - s.startTime);
 
     return {
       llmCallCount: llmSpans.length,
@@ -156,7 +156,7 @@ class TraceMetricsAnalyzer {
       maxLLMDuration: Math.max(...durations),
       minLLMDuration: Math.min(...durations),
       totalLLMDuration: this.sum(durations),
-      llmErrorRate: llmSpans.filter(s => s.status === 'error').length / llmSpans.length,
+      llmErrorRate: llmSpans.filter((s) => s.status === 'error').length / llmSpans.length,
     };
   }
 }
@@ -246,7 +246,7 @@ class BehavioralAnomalyDetector {
 
     // Detect long thinking times
     const thinkingTimes = this.extractThinkingTimes(trace);
-    const longThinkingSteps = thinkingTimes.filter(t => t > 30000);
+    const longThinkingSteps = thinkingTimes.filter((t) => t > 30000);
     if (longThinkingSteps.length > 0) {
       anomalies.push({
         type: 'long_thinking_time',
@@ -271,7 +271,7 @@ class BehavioralAnomalyDetector {
 // ✅ Good: Trace error propagation
 class ErrorChainAnalyzer {
   analyzeErrorChain(trace: Trace, errorSpanId: string): ErrorChain {
-    const errorSpan = trace.spans.find(s => s.id === errorSpanId);
+    const errorSpan = trace.spans.find((s) => s.id === errorSpanId);
     if (!errorSpan) throw new Error('Error span not found');
 
     // Trace back to root cause
@@ -279,7 +279,7 @@ class ErrorChainAnalyzer {
     let currentSpan = errorSpan;
 
     while (currentSpan.parentId) {
-      const parent = trace.spans.find(s => s.id === currentSpan.parentId);
+      const parent = trace.spans.find((s) => s.id === currentSpan.parentId);
       if (!parent) break;
 
       chain.unshift(parent); // Add to beginning
@@ -302,7 +302,7 @@ class ErrorChainAnalyzer {
 // ✅ Good: Reconstruct execution context
 class ContextReconstructor {
   reconstructContext(trace: Trace, targetSpanId: string): ExecutionContext {
-    const targetSpan = trace.spans.find(s => s.id === targetSpanId);
+    const targetSpan = trace.spans.find((s) => s.id === targetSpanId);
     if (!targetSpan) throw new Error('Span not found');
 
     // Find checkpoint before target span
@@ -333,11 +333,11 @@ class BottleneckAnalyzer {
 
     // Find spans with longest durations
     const slowestSpans = trace.spans
-      .filter(s => s.endTime)
+      .filter((s) => s.endTime)
       .sort((a, b) => b.endTime! - b.startTime - (a.endTime! - a.startTime))
       .slice(0, 10);
 
-    slowestSpans.forEach(span => {
+    slowestSpans.forEach((span) => {
       const duration = span.endTime! - span.startTime;
       const percentage = (duration / trace.metadata.summary.duration) * 100;
 
@@ -368,8 +368,8 @@ class ConcurrencyAnalyzer {
     const concurrentGroups = this.findConcurrentGroups(timeline);
 
     return {
-      maxConcurrency: Math.max(...concurrentGroups.map(g => g.spans.length)),
-      avgConcurrency: this.average(concurrentGroups.map(g => g.spans.length)),
+      maxConcurrency: Math.max(...concurrentGroups.map((g) => g.spans.length)),
+      avgConcurrency: this.average(concurrentGroups.map((g) => g.spans.length)),
       concurrentGroups,
       idleTime: this.calculateIdleTime(timeline, concurrentGroups),
       utilization: this.calculateUtilization(timeline, concurrentGroups),

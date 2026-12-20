@@ -23,7 +23,7 @@ engine.captureEvent(
     attributes: { model: 'gpt-4' },
     data: { content: 'Hello, world!' },
   },
-  { spanId }
+  { spanId },
 );
 engine.endSpan(spanId, 'ok');
 

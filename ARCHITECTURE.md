@@ -91,21 +91,21 @@ interface LLMInterceptor {
   interceptChatCompletion(
     provider: LLMProvider,
     request: ChatCompletionRequest,
-    next: (req: ChatCompletionRequest) => Promise<ChatCompletionResponse>
+    next: (req: ChatCompletionRequest) => Promise<ChatCompletionResponse>,
   ): Promise<ChatCompletionResponse>;
 
   // Intercept streaming responses
   interceptStreamingChat(
     provider: LLMProvider,
     request: ChatCompletionRequest,
-    next: (req: ChatCompletionRequest) => AsyncIterable<StreamChunk>
+    next: (req: ChatCompletionRequest) => AsyncIterable<StreamChunk>,
   ): AsyncIterable<StreamChunk>;
 
   // Capture embeddings
   interceptEmbeddings(
     provider: LLMProvider,
     request: EmbeddingRequest,
-    next: (req: EmbeddingRequest) => Promise<EmbeddingResponse>
+    next: (req: EmbeddingRequest) => Promise<EmbeddingResponse>,
   ): Promise<EmbeddingResponse>;
 }
 ```
@@ -118,13 +118,13 @@ interface ToolInterceptor {
   interceptToolCall(
     toolName: string,
     toolInput: any,
-    next: (input: any) => Promise<any>
+    next: (input: any) => Promise<any>,
   ): Promise<any>;
 
   // Capture tool registration
   interceptToolRegistration(
     toolDefinition: ToolDefinition,
-    toolImplementation: Function
+    toolImplementation: Function,
   ): RegisteredTool;
 }
 ```
@@ -137,7 +137,7 @@ interface RouterInterceptor {
   interceptRoute(
     context: AgentContext,
     availableRoutes: Route[],
-    next: (ctx: AgentContext) => Promise<Route>
+    next: (ctx: AgentContext) => Promise<Route>,
   ): Promise<Route>;
 }
 ```
@@ -181,12 +181,7 @@ interface Span {
 }
 
 type SpanKind =
-  | 'llm_call'
-  | 'tool_call'
-  | 'agent_step'
-  | 'routing_decision'
-  | 'state_change'
-  | 'error';
+  'llm_call' | 'tool_call' | 'agent_step' | 'routing_decision' | 'state_change' | 'error';
 
 // Individual events within spans
 interface Event {
@@ -392,7 +387,7 @@ class ReplayEngine {
 
   private async partialReplay(
     session: ReplaySession,
-    config: PartialReplayConfig
+    config: PartialReplayConfig,
   ): Promise<ReplayResult> {
     // Replay up to checkpoint N
     await this.replayToCheckpoint(session, config.checkpointId);
@@ -495,7 +490,7 @@ class DiffEngine {
   async compare(
     recorded: Trace | ReplayResult,
     replayed: ReplayResult,
-    options: DiffOptions
+    options: DiffOptions,
   ): Promise<DiffResult> {
     const diffs: TraceDiff[] = [];
 
@@ -684,7 +679,7 @@ class ConcurrentReplayEngine {
     const spans = trace.spans;
     const chunks = this.chunkSpans(spans, config.parallelism);
 
-    const results = await Promise.all(chunks.map(chunk => this.replayChunk(chunk, config)));
+    const results = await Promise.all(chunks.map((chunk) => this.replayChunk(chunk, config)));
 
     return this.mergeResults(results);
   }
@@ -700,7 +695,7 @@ abstract class AgentReplayError extends Error {
   constructor(
     message: string,
     public readonly code: string,
-    public readonly cause?: Error
+    public readonly cause?: Error,
   ) {
     super(message);
     this.name = this.constructor.name;
@@ -726,7 +721,7 @@ class TraceNotFoundError extends AgentReplayError {
 class InvalidTraceError extends AgentReplayError {
   constructor(
     message: string,
-    public readonly validationErrors: ValidationError[]
+    public readonly validationErrors: ValidationError[],
   ) {
     super(message, 'INVALID_TRACE');
   }
@@ -736,7 +731,7 @@ class ReplayFailedError extends AgentReplayError {
   constructor(
     message: string,
     public readonly step: number,
-    cause?: Error
+    cause?: Error,
   ) {
     super(message, 'REPLAY_FAILED', cause);
   }
@@ -746,7 +741,7 @@ class StateCaptureError extends AgentReplayError {
   constructor(
     message: string,
     public readonly stateType: string,
-    cause?: Error
+    cause?: Error,
   ) {
     super(message, 'STATE_CAPTURE_FAILED', cause);
   }
@@ -755,7 +750,7 @@ class StateCaptureError extends AgentReplayError {
 class DivergenceError extends AgentReplayError {
   constructor(
     message: string,
-    public readonly divergence: DivergenceReport
+    public readonly divergence: DivergenceReport,
   ) {
     super(message, 'DIVERGENCE_DETECTED');
   }
@@ -855,13 +850,13 @@ class CustomDiffStrategy implements DiffStrategy {
 
 ```yaml
 # docker-compose.yml for local development
-version: '3.8'
+version: "3.8"
 services:
   agent-replay:
     image: reaatech/agent-replay:latest
     ports:
-      - '3000:3000' # Web UI
-      - '3001:3001' # API
+      - "3000:3000" # Web UI
+      - "3001:3001" # API
     volumes:
       - ./traces:/app/traces
     environment:
@@ -886,9 +881,9 @@ spec:
           image: reaatech/agent-replay:latest
           env:
             - name: STORAGE_BACKEND
-              value: 's3'
+              value: "s3"
             - name: ENCRYPTION_ENABLED
-              value: 'true'
+              value: "true"
 ```
 
 ## Monitoring & Observability

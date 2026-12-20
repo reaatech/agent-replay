@@ -54,6 +54,7 @@ Please be respectful and constructive in your interactions. We are committed to 
    ```
 
 5. **Run tests**
+
    ```bash
    pnpm test
    ```

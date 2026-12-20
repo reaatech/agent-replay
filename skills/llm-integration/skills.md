@@ -80,11 +80,11 @@ class OpenAIAdapter implements LLMProviderAdapter {
     return {
       provider: 'openai',
       model: native.model,
-      messages: native.messages.map(m => ({
+      messages: native.messages.map((m) => ({
         role: m.role,
         content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
       })),
-      tools: native.tools?.map(t => ({
+      tools: native.tools?.map((t) => ({
         name: t.function.name,
         description: t.function.description,
         parameters: t.function.parameters,
@@ -267,12 +267,12 @@ class LLMProviderError extends AgentReplayError {
     provider: string,
     public readonly statusCode: number,
     public readonly providerErrorCode: string,
-    cause?: Error
+    cause?: Error,
   ) {
     super(
       `${provider} API error: ${providerErrorCode} (${statusCode})`,
       'LLM_PROVIDER_ERROR',
-      cause
+      cause,
     );
   }
 }

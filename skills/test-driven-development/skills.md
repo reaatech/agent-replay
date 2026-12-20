@@ -277,19 +277,19 @@ it('should maintain trace invariants', () => {
           kind: fc.oneof(
             fc.constant('llm_call'),
             fc.constant('tool_call'),
-            fc.constant('agent_step')
+            fc.constant('agent_step'),
           ),
           duration: fc.integer({ min: 0, max: 10000 }),
-        })
+        }),
       ),
-      spans => {
+      (spans) => {
         const trace = createTraceWithSpans(spans);
         const stats = calculateTraceStats(trace);
 
         // Invariant: total duration equals sum of span durations
         expect(stats.totalDuration).toBe(spans.reduce((sum, span) => sum + span.duration, 0));
-      }
-    )
+      },
+    ),
   );
 });
 ```
@@ -308,7 +308,7 @@ it('should handle concurrent trace operations', async () => {
   ]);
 
   expect(results).toHaveLength(3);
-  results.forEach(result => {
+  results.forEach((result) => {
     expect(result.status).toBe('success');
   });
 });
@@ -433,7 +433,7 @@ describe('Trace Processing Performance', () => {
     {
       iterations: 10,
       warmup: true,
-    }
+    },
   );
 
   bench(
@@ -444,7 +444,7 @@ describe('Trace Processing Performance', () => {
     {
       iterations: 10,
       warmup: true,
-    }
+    },
   );
 });
 ```
