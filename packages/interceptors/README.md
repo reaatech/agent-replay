@@ -29,9 +29,9 @@ pnpm add @reaatech/agent-replay-interceptors
 ## Quick Start
 
 ```typescript
-import OpenAI from "openai";
-import { RecordingEngine } from "@reaatech/agent-replay-core";
-import { OpenAIInterceptor } from "@reaatech/agent-replay-interceptors";
+import OpenAI from 'openai';
+import { RecordingEngine } from '@reaatech/agent-replay-core';
+import { OpenAIInterceptor } from '@reaatech/agent-replay-interceptors';
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const engine = new RecordingEngine();
@@ -41,11 +41,11 @@ const interceptor = new OpenAIInterceptor(engine);
 await interceptor.install(openai);
 
 // All chat.completions.create calls are now recorded
-const session = engine.startRecording({ name: "openai-run" });
+const session = engine.startRecording({ name: 'openai-run' });
 
 const response = await openai.chat.completions.create({
-  model: "gpt-4",
-  messages: [{ role: "user", content: "Hello, world!" }],
+  model: 'gpt-4',
+  messages: [{ role: 'user', content: 'Hello, world!' }],
 });
 
 const trace = engine.stopRecording(session);
@@ -54,10 +54,10 @@ await interceptor.uninstall();
 
 ## Supported Providers
 
-| Provider | Interceptor | SDK Method Patched | Streaming |
-|----------|-------------|-------------------|-----------|
-| OpenAI | `OpenAIInterceptor` | `client.chat.completions.create` | Yes |
-| Anthropic | `AnthropicInterceptor` | `client.messages.create` | Yes |
+| Provider  | Interceptor            | SDK Method Patched               | Streaming |
+| --------- | ---------------------- | -------------------------------- | --------- |
+| OpenAI    | `OpenAIInterceptor`    | `client.chat.completions.create` | Yes       |
+| Anthropic | `AnthropicInterceptor` | `client.messages.create`         | Yes       |
 
 ## API Reference
 
@@ -68,24 +68,24 @@ await interceptor.uninstall();
 Monkey-patches `client.chat.completions.create` to record all calls. Supports both streaming and non-streaming requests.
 
 ```typescript
-import { OpenAIInterceptor } from "@reaatech/agent-replay-interceptors";
+import { OpenAIInterceptor } from '@reaatech/agent-replay-interceptors';
 
 const interceptor = new OpenAIInterceptor(recordingEngine);
 const result = await interceptor.install(openaiClient);
 await interceptor.uninstall();
 ```
 
-| Method | Description |
-|--------|-------------|
+| Method            | Description                                                         |
+| ----------------- | ------------------------------------------------------------------- |
 | `install(client)` | Patches the client's `create` method. Returns `InstallationResult`. |
-| `uninstall()` | Restores the original `create` method. |
+| `uninstall()`     | Restores the original `create` method.                              |
 
 #### `AnthropicInterceptor`
 
 Monkey-patches `client.messages.create` to record all calls. Supports both streaming and non-streaming requests.
 
 ```typescript
-import { AnthropicInterceptor } from "@reaatech/agent-replay-interceptors";
+import { AnthropicInterceptor } from '@reaatech/agent-replay-interceptors';
 
 const interceptor = new AnthropicInterceptor(recordingEngine);
 const result = await interceptor.install(anthropicClient);
@@ -96,12 +96,12 @@ await interceptor.uninstall();
 
 Abstract base class for building custom provider interceptors. Provides:
 
-| Member | Description |
-|--------|-------------|
-| `adapter: LLMProviderAdapter` | The adapter used for request/response normalization |
-| `recorder: RecordingEngine` | The recording engine to capture into |
-| `install(target)` | Abstract — implement your monkey-patch logic |
-| `uninstall()` | Abstract — implement your cleanup logic |
+| Member                           | Description                                                           |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `adapter: LLMProviderAdapter`    | The adapter used for request/response normalization                   |
+| `recorder: RecordingEngine`      | The recording engine to capture into                                  |
+| `install(target)`                | Abstract — implement your monkey-patch logic                          |
+| `uninstall()`                    | Abstract — implement your cleanup logic                               |
 | `redactSensitiveFields(request)` | Utility to redact API keys, tokens, and secrets from a request object |
 
 ### Adapters
@@ -122,9 +122,9 @@ interface LLMProviderAdapter {
 }
 ```
 
-| Export | Description |
-|--------|-------------|
-| `OpenAIAdapter` | Normalizes OpenAI request/response/chunk types |
+| Export             | Description                                       |
+| ------------------ | ------------------------------------------------- |
+| `OpenAIAdapter`    | Normalizes OpenAI request/response/chunk types    |
 | `AnthropicAdapter` | Normalizes Anthropic request/response/chunk types |
 
 ### Registry
@@ -134,22 +134,22 @@ interface LLMProviderAdapter {
 Manages multiple interceptors with bulk enable/disable.
 
 ```typescript
-import { InterceptorRegistry } from "@reaatech/agent-replay-interceptors";
+import { InterceptorRegistry } from '@reaatech/agent-replay-interceptors';
 
 const registry = new InterceptorRegistry();
-registry.register("openai", openaiInterceptor, openaiClient);
-registry.register("anthropic", anthropicInterceptor, anthropicClient);
+registry.register('openai', openaiInterceptor, openaiClient);
+registry.register('anthropic', anthropicInterceptor, anthropicClient);
 
-await registry.enable(["openai", "anthropic"]);
+await registry.enable(['openai', 'anthropic']);
 // ... run agent ...
 await registry.disable();
 ```
 
-| Method | Description |
-|--------|-------------|
+| Method                                     | Description                                             |
+| ------------------------------------------ | ------------------------------------------------------- |
 | `register(provider, interceptor, target?)` | Register an interceptor with an optional target client. |
-| `enable(providers)` | Install interceptors for the given provider names. |
-| `disable()` | Uninstall all registered interceptors. |
+| `enable(providers)`                        | Install interceptors for the given provider names.      |
+| `disable()`                                | Uninstall all registered interceptors.                  |
 
 ## Usage Patterns
 
@@ -159,13 +159,13 @@ Streaming is fully transparent — your code doesn't need to know recording is h
 
 ```typescript
 const stream = await openai.chat.completions.create({
-  model: "gpt-4",
-  messages: [{ role: "user", content: "Tell me a story" }],
+  model: 'gpt-4',
+  messages: [{ role: 'user', content: 'Tell me a story' }],
   stream: true,
 });
 
 for await (const chunk of stream) {
-  process.stdout.write(chunk.choices[0]?.delta?.content ?? "");
+  process.stdout.write(chunk.choices[0]?.delta?.content ?? '');
 }
 // The stream is recorded as a RecordedStream in the trace
 ```
@@ -173,17 +173,17 @@ for await (const chunk of stream) {
 ### Anthropic
 
 ```typescript
-import Anthropic from "@anthropic-ai/sdk";
-import { AnthropicInterceptor } from "@reaatech/agent-replay-interceptors";
+import Anthropic from '@anthropic-ai/sdk';
+import { AnthropicInterceptor } from '@reaatech/agent-replay-interceptors';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const interceptor = new AnthropicInterceptor(engine);
 await interceptor.install(anthropic);
 
 const response = await anthropic.messages.create({
-  model: "claude-sonnet-4-20250514",
+  model: 'claude-sonnet-4-20250514',
   max_tokens: 1024,
-  messages: [{ role: "user", content: "Hello, Claude!" }],
+  messages: [{ role: 'user', content: 'Hello, Claude!' }],
 });
 ```
 
@@ -202,23 +202,35 @@ Redacted values are replaced with `[REDACTED]`. The original request still passe
 Extend `BaseInterceptor` and implement an `LLMProviderAdapter`:
 
 ```typescript
-import { BaseInterceptor, type LLMProviderAdapter } from "@reaatech/agent-replay-interceptors";
-import { type RecordingEngine } from "@reaatech/agent-replay-core";
+import { BaseInterceptor, type LLMProviderAdapter } from '@reaatech/agent-replay-interceptors';
+import { type RecordingEngine } from '@reaatech/agent-replay-core';
 
 class MyAdapter implements LLMProviderAdapter {
-  readonly provider = "my-provider";
-  normalizeRequest(native: unknown) { /* ... */ }
-  normalizeResponse(native: unknown) { /* ... */ }
-  normalizeChunk(native: unknown) { /* ... */ }
-  denormalizeRequest(request: LLMRequest) { /* ... */ }
+  readonly provider = 'my-provider';
+  normalizeRequest(native: unknown) {
+    /* ... */
+  }
+  normalizeResponse(native: unknown) {
+    /* ... */
+  }
+  normalizeChunk(native: unknown) {
+    /* ... */
+  }
+  denormalizeRequest(request: LLMRequest) {
+    /* ... */
+  }
 }
 
 class MyInterceptor extends BaseInterceptor {
   constructor(recorder: RecordingEngine) {
     super(new MyAdapter(), recorder);
   }
-  async install(target: unknown) { /* patch target */ }
-  async uninstall() { /* restore original */ }
+  async install(target: unknown) {
+    /* patch target */
+  }
+  async uninstall() {
+    /* restore original */
+  }
 }
 ```
 

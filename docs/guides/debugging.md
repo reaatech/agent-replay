@@ -25,7 +25,7 @@ dbg.addBreakpoint({ kind: 'tool_call' });
 
 // Break on custom conditions
 dbg.addBreakpoint({
-  predicate: span => span.status === 'error',
+  predicate: (span) => span.status === 'error',
 });
 
 // Watch expressions
@@ -52,10 +52,10 @@ const result = await orchestrator.partialReplay(
   trace,
   'checkpoint-after-step-5',
   {},
-  async spans => {
+  async (spans) => {
     // Your live agent code here
     return liveExecutor(spans);
-  }
+  },
 );
 ```
 

@@ -65,8 +65,8 @@ class StructuralDiffAnalyzer {
     }
 
     // Compare error counts
-    const errorCount1 = trace1.spans.filter(s => s.status === 'error').length;
-    const errorCount2 = trace2.spans.filter(s => s.status === 'error').length;
+    const errorCount1 = trace1.spans.filter((s) => s.status === 'error').length;
+    const errorCount2 = trace2.spans.filter((s) => s.status === 'error').length;
     if (errorCount1 !== errorCount2) {
       differences.push({
         type: 'error_count',
@@ -118,14 +118,14 @@ class SemanticDiffAnalyzer {
 
   private async compareLLMOutputs(
     outputs1: LLMOutput[],
-    outputs2: LLMOutput[]
+    outputs2: LLMOutput[],
   ): Promise<SemanticDifference[]> {
     const differences: SemanticDifference[] = [];
 
     for (let i = 0; i < Math.min(outputs1.length, outputs2.length); i++) {
       const similarity = await this.calculateSemanticSimilarity(
         outputs1[i].content,
-        outputs2[i].content
+        outputs2[i].content,
       );
 
       if (similarity < 0.95) {
@@ -159,7 +159,7 @@ class StatisticalDiffAnalyzer {
     // Compare durations
     const durationChange = this.calculatePercentageChange(
       metrics1.totalDuration,
-      metrics2.totalDuration
+      metrics2.totalDuration,
     );
     if (Math.abs(durationChange) > 10) {
       // >10% change
@@ -194,7 +194,7 @@ class StatisticalDiffAnalyzer {
     // Compare LLM call patterns
     const llmCallChange = this.calculatePercentageChange(
       metrics1.llmCallCount,
-      metrics2.llmCallCount
+      metrics2.llmCallCount,
     );
     if (Math.abs(llmCallChange) > 20) {
       // >20% change
@@ -228,7 +228,7 @@ class VersionComparator {
   async compareVersions(
     version1: string,
     version2: string,
-    testScenarios: TestScenario[]
+    testScenarios: TestScenario[],
   ): Promise<VersionDiffReport> {
     const comparisons: VersionComparison[] = [];
 
@@ -269,7 +269,7 @@ class ConfigurationComparator {
   async compareConfigurations(
     config1: AgentConfig,
     config2: AgentConfig,
-    testScenarios: TestScenario[]
+    testScenarios: TestScenario[],
   ): Promise<ConfigDiffReport> {
     const differences: ConfigDifference[] = [];
 
@@ -300,7 +300,7 @@ class RegressionDetector {
   async detectRegressions(
     baselineTrace: Trace,
     currentTrace: Trace,
-    thresholds: RegressionThresholds
+    thresholds: RegressionThresholds,
   ): Promise<RegressionReport> {
     const regressions: Regression[] = [];
 
@@ -319,7 +319,7 @@ class RegressionDetector {
     const performanceRegression = this.detectPerformanceRegression(
       baselineTrace,
       currentTrace,
-      thresholds.performance
+      thresholds.performance,
     );
     if (performanceRegression) {
       regressions.push(performanceRegression);
@@ -329,7 +329,7 @@ class RegressionDetector {
     const behavioralRegression = await this.detectBehavioralRegression(
       baselineTrace,
       currentTrace,
-      thresholds.behavioral
+      thresholds.behavioral,
     );
     if (behavioralRegression) {
       regressions.push(behavioralRegression);
@@ -444,7 +444,7 @@ class SideBySideVisualizer {
         {
           title: 'Differences',
           type: 'diff-list',
-          data: diff.differences.map(d => ({
+          data: diff.differences.map((d) => ({
             severity: d.severity,
             message: d.message,
             details: d.details,

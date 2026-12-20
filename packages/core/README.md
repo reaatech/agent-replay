@@ -40,56 +40,56 @@ pnpm add @reaatech/agent-replay-core
 ### Recording
 
 ```typescript
-import { RecordingEngine, LocalFileStorage } from "@reaatech/agent-replay-core";
+import { RecordingEngine, LocalFileStorage } from '@reaatech/agent-replay-core';
 
 const engine = new RecordingEngine();
 const session = engine.startRecording({
-  name: "my-agent-run",
-  tags: ["production", "v1.2.0"],
+  name: 'my-agent-run',
+  tags: ['production', 'v1.2.0'],
 });
 
-const spanId = engine.startSpan("gpt-4-chat", "llm_call");
+const spanId = engine.startSpan('gpt-4-chat', 'llm_call');
 engine.captureEvent(
   {
     timestamp: Date.now(),
-    type: "request",
-    name: "llm-request",
-    attributes: { model: "gpt-4" },
-    data: { messages: [{ role: "user", content: "Hello" }] },
+    type: 'request',
+    name: 'llm-request',
+    attributes: { model: 'gpt-4' },
+    data: { messages: [{ role: 'user', content: 'Hello' }] },
   },
-  { spanId }
+  { spanId },
 );
 // ... make your LLM call ...
 engine.captureEvent(
   {
     timestamp: Date.now(),
-    type: "response",
-    name: "llm-response",
+    type: 'response',
+    name: 'llm-response',
     attributes: {},
-    data: { content: "Hello! How can I help?" },
+    data: { content: 'Hello! How can I help?' },
   },
-  { spanId }
+  { spanId },
 );
-engine.endSpan(spanId, "ok");
+engine.endSpan(spanId, 'ok');
 
 const trace = engine.stopRecording(session);
 
 // Persist to disk
-const storage = new LocalFileStorage("./traces");
+const storage = new LocalFileStorage('./traces');
 await storage.save(trace);
 ```
 
 ### Replaying
 
 ```typescript
-import { ReplayEngine, LocalFileStorage } from "@reaatech/agent-replay-core";
+import { ReplayEngine, LocalFileStorage } from '@reaatech/agent-replay-core';
 
-const storage = new LocalFileStorage("./traces");
-const trace = await storage.load("trace-1714348800000-0");
+const storage = new LocalFileStorage('./traces');
+const trace = await storage.load('trace-1714348800000-0');
 
 const replay = new ReplayEngine();
 const result = replay.replay(trace, {
-  mode: "stubbed",
+  mode: 'stubbed',
   onProgress: (p) => console.log(`${p.percent}% complete`),
 });
 
@@ -102,38 +102,38 @@ console.log(result.outputs); // Replayed LLM responses — zero tokens consumed
 
 Primary API for capturing agent interactions.
 
-| Method | Description |
-|--------|-------------|
-| `startRecording(config: RecordingConfig)` | Begin a new recording session. Returns a `RecordingSession`. |
-| `stopRecording(session: RecordingSession)` | Finalize the session and return the finalized `Trace`. |
-| `startSpan(name: string, kind: SpanKind)` | Start a new span. Returns the span ID. |
-| `endSpan(spanId: string, status?: "ok" \| "error")` | End a span with optional status. |
-| `captureEvent(event: Event, context: CaptureContext)` | Attach an event to a span (or current in-progress span). |
-| `createActiveSessionCheckpoint(state: unknown)` | Create a checkpoint in the active session. |
-| `isRecording` | Read-only flag indicating active session status. |
+| Method                                                | Description                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------ |
+| `startRecording(config: RecordingConfig)`             | Begin a new recording session. Returns a `RecordingSession`. |
+| `stopRecording(session: RecordingSession)`            | Finalize the session and return the finalized `Trace`.       |
+| `startSpan(name: string, kind: SpanKind)`             | Start a new span. Returns the span ID.                       |
+| `endSpan(spanId: string, status?: "ok" \| "error")`   | End a span with optional status.                             |
+| `captureEvent(event: Event, context: CaptureContext)` | Attach an event to a span (or current in-progress span).     |
+| `createActiveSessionCheckpoint(state: unknown)`       | Create a checkpoint in the active session.                   |
+| `isRecording`                                         | Read-only flag indicating active session status.             |
 
 #### `RecordingSession`
 
-| Method | Description |
-|--------|-------------|
-| `captureEvent(event, context)` | Delegate to the engine's `captureEvent`. |
-| `createCheckpoint(state)` | Create a checkpoint scoped to this session. |
+| Method                         | Description                                 |
+| ------------------------------ | ------------------------------------------- |
+| `captureEvent(event, context)` | Delegate to the engine's `captureEvent`.    |
+| `createCheckpoint(state)`      | Create a checkpoint scoped to this session. |
 
 ### ReplayEngine
 
 Executes replay of recorded traces in four modes.
 
 ```typescript
-const result = replay.replay(trace, { mode: "stubbed" });
+const result = replay.replay(trace, { mode: 'stubbed' });
 // result: { trace: Trace, outputs: unknown[], duration: number, divergence?: DivergenceReport }
 ```
 
-| Mode | Description | Token Cost |
-|------|-------------|------------|
-| `"stubbed"` | Replays recorded LLM responses from the trace | Zero |
-| `"live"` | Re-executes LLM calls through installed interceptors | Full |
-| `"partial"` | Replays up to a checkpoint with stubs, restores state, then goes live | Partial |
-| `"diff"` | Compares live LLM outputs against recorded trace, detecting divergence | Full |
+| Mode        | Description                                                            | Token Cost |
+| ----------- | ---------------------------------------------------------------------- | ---------- |
+| `"stubbed"` | Replays recorded LLM responses from the trace                          | Zero       |
+| `"live"`    | Re-executes LLM calls through installed interceptors                   | Full       |
+| `"partial"` | Replays up to a checkpoint with stubs, restores state, then goes live  | Partial    |
+| `"diff"`    | Compares live LLM outputs against recorded trace, detecting divergence | Full       |
 
 ### PartialReplayOrchestrator
 
@@ -145,24 +145,24 @@ const orchestrator = new PartialReplayOrchestrator();
 // Full workflow: find checkpoint → stub replay → restore state → go live → execute
 const result = await orchestrator.partialReplay(
   trace,
-  "cp-3",
-  { mode: "partial", checkpointId: "cp-3" },
+  'cp-3',
+  { mode: 'partial', checkpointId: 'cp-3' },
   async (liveSpans) => {
     // Your live executor making actual LLM calls
     return { trace, outputs, duration };
-  }
+  },
 );
 ```
 
-| Method | Description |
-|--------|-------------|
-| `findCheckpoint(trace, checkpointId)` | Locate a checkpoint by ID. |
-| `findCheckpointSpanIndex(trace, checkpoint)` | Find the span index at which a checkpoint was created. |
-| `restoreDeterminism(checkpoint)` | Freeze clock, seed random for deterministic replay. |
-| `goLive()` | Deactivate mocks and prepare for live LLM calls. |
-| `replaySlice(trace, start, end, onProgress?)` | Stubbed replay of a span range. |
-| `partialReplay(trace, checkpointId, config, liveExecutor)` | Run the full partial replay workflow. |
-| `cleanup()` | Restore all mocked globals. |
+| Method                                                     | Description                                            |
+| ---------------------------------------------------------- | ------------------------------------------------------ |
+| `findCheckpoint(trace, checkpointId)`                      | Locate a checkpoint by ID.                             |
+| `findCheckpointSpanIndex(trace, checkpoint)`               | Find the span index at which a checkpoint was created. |
+| `restoreDeterminism(checkpoint)`                           | Freeze clock, seed random for deterministic replay.    |
+| `goLive()`                                                 | Deactivate mocks and prepare for live LLM calls.       |
+| `replaySlice(trace, start, end, onProgress?)`              | Stubbed replay of a span range.                        |
+| `partialReplay(trace, checkpointId, config, liveExecutor)` | Run the full partial replay workflow.                  |
+| `cleanup()`                                                | Restore all mocked globals.                            |
 
 ### ReplayDebugger
 
@@ -184,22 +184,22 @@ await debugger.runToCompletion();
 console.log(formatDebugSession(debugger.getSession()));
 ```
 
-| Method | Description |
-|--------|-------------|
-| `start()` | Begin a new debug session. |
-| `stepForward()` | Advance one span. Returns `DebugSnapshot` or null. |
-| `stepBackward()` | Move back one span. |
-| `goToStep(stepIndex)` | Jump to a specific span index. |
-| `goToCheckpoint(checkpointId)` | Jump to a checkpoint's span. |
-| `continue()` | Run until next breakpoint or end. |
-| `addBreakpoint(condition)` | Add a conditional breakpoint (kind, name/regex, stepIndex, predicate). |
-| `addWatchpoint(expression)` | Add a watch expression using dot-notation paths. |
-| `removeBreakpoint(id)` / `removeWatchpoint(id)` | Remove by ID. |
-| `toggleBreakpoint(id)` | Enable/disable a breakpoint. |
-| `runToCompletion()` | Execute full trace, collecting watchpoint results. |
-| `evaluateWatchpoints()` | Evaluate all watch expressions against history. |
-| `inspectVariables()` / `inspectEvents()` | Inspect state at the current step. |
-| `getSession()` | Get the full `DebugSession` state. |
+| Method                                          | Description                                                            |
+| ----------------------------------------------- | ---------------------------------------------------------------------- |
+| `start()`                                       | Begin a new debug session.                                             |
+| `stepForward()`                                 | Advance one span. Returns `DebugSnapshot` or null.                     |
+| `stepBackward()`                                | Move back one span.                                                    |
+| `goToStep(stepIndex)`                           | Jump to a specific span index.                                         |
+| `goToCheckpoint(checkpointId)`                  | Jump to a checkpoint's span.                                           |
+| `continue()`                                    | Run until next breakpoint or end.                                      |
+| `addBreakpoint(condition)`                      | Add a conditional breakpoint (kind, name/regex, stepIndex, predicate). |
+| `addWatchpoint(expression)`                     | Add a watch expression using dot-notation paths.                       |
+| `removeBreakpoint(id)` / `removeWatchpoint(id)` | Remove by ID.                                                          |
+| `toggleBreakpoint(id)`                          | Enable/disable a breakpoint.                                           |
+| `runToCompletion()`                             | Execute full trace, collecting watchpoint results.                     |
+| `evaluateWatchpoints()`                         | Evaluate all watch expressions against history.                        |
+| `inspectVariables()` / `inspectEvents()`        | Inspect state at the current step.                                     |
+| `getSession()`                                  | Get the full `DebugSession` state.                                     |
 
 ### Diff & Comparison
 
@@ -207,8 +207,8 @@ console.log(formatDebugSession(debugger.getSession()));
 
 Structural and semantic comparison of recorded vs replayed traces.
 
-| Method | Description |
-|--------|-------------|
+| Method                                 | Description                                           |
+| -------------------------------------- | ----------------------------------------------------- |
 | `compare(recorded, replayed, options)` | Compare traces and return `DiffResult` with severity. |
 
 #### SemanticDiffEngine
@@ -225,32 +225,32 @@ const result = engine.compare(baselineTrace, currentTrace);
 
 Pinpoints exactly where live replay diverges from the recorded trace.
 
-| Method | Description |
-|--------|-------------|
+| Method                             | Description                                                  |
+| ---------------------------------- | ------------------------------------------------------------ |
 | `detect(recorded, live, options?)` | Returns `DivergenceReportDetailed` or null if no divergence. |
 
 #### RegressionDetector
 
 Automated regression detection with configurable thresholds.
 
-| Method | Description |
-|--------|-------------|
+| Method                      | Description                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------- |
 | `detect(baseline, current)` | Detect regressions across error rate, duration, LLM calls, and tool call order. |
 
 #### AnomalyDetector
 
 Detects unusual patterns in traces.
 
-| Method | Description |
-|--------|-------------|
+| Method          | Description                                                                    |
+| --------------- | ------------------------------------------------------------------------------ |
 | `detect(trace)` | Detect duration spikes, error bursts, pattern breaks, token spikes, and loops. |
 
 #### TraceComparator
 
 Multi-trace statistical comparison.
 
-| Method | Description |
-|--------|-------------|
+| Method            | Description                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
 | `compare(traces)` | Compare multiple traces: common spans, unique spans, duration stats, error rates, kind distributions. |
 
 ### CI/CD Helper
@@ -258,7 +258,7 @@ Multi-trace statistical comparison.
 Single-function entry point for running all checks in automation.
 
 ```typescript
-import { runCICDCheck } from "@reaatech/agent-replay-core";
+import { runCICDCheck } from '@reaatech/agent-replay-core';
 
 const result = runCICDCheck(currentTrace, {
   baseline: baselineTrace,
@@ -281,32 +281,32 @@ if (!result.passed) {
 Filesystem-based `TraceStorage` implementation.
 
 ```typescript
-const storage = new LocalFileStorage("./traces");
+const storage = new LocalFileStorage('./traces');
 
 await storage.save(trace);
-const trace = await storage.load("trace-123");
-const summaries = await storage.list({ tags: ["production"] });
-const results = await storage.search({ text: "error", limit: 10 });
-await storage.delete("trace-123");
+const trace = await storage.load('trace-123');
+const summaries = await storage.list({ tags: ['production'] });
+const results = await storage.search({ text: 'error', limit: 10 });
+await storage.delete('trace-123');
 ```
 
 #### TraceSerializer
 
 Line-delimited JSON serialization with gzip support.
 
-| Method | Description |
-|--------|-------------|
-| `serialize(trace, path, options?)` | Write trace to `.artrace.json` file (with optional gzip compression). |
-| `deserialize(path)` | Read and parse a full trace from disk. |
-| `streamDeserialize(path)` | Async generator yielding spans/checkpoints one at a time (memory-efficient). |
+| Method                             | Description                                                                  |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| `serialize(trace, path, options?)` | Write trace to `.artrace.json` file (with optional gzip compression).        |
+| `deserialize(path)`                | Read and parse a full trace from disk.                                       |
+| `streamDeserialize(path)`          | Async generator yielding spans/checkpoints one at a time (memory-efficient). |
 
 #### Trace Migration
 
-| Export | Description |
-|--------|-------------|
-| `migrateTrace(trace)` | Migrate a trace to the current format version. |
+| Export                         | Description                                           |
+| ------------------------------ | ----------------------------------------------------- |
+| `migrateTrace(trace)`          | Migrate a trace to the current format version.        |
 | `validateTraceVersion(header)` | Validate version compatibility (major version check). |
-| `CURRENT_TRACE_VERSION` | Current trace format version (`'1.0.0'`). |
+| `CURRENT_TRACE_VERSION`        | Current trace format version (`'1.0.0'`).             |
 
 ### Streaming
 
@@ -337,51 +337,55 @@ const response = stub.toResponse(recordedStream);
 
 ### State Capture
 
-| Export | Description |
-|--------|-------------|
-| `StructuredCloneStrategy` | Serialize state using `structuredClone` with error handling. |
-| `Snapshotter<T>` | Interface for custom snapshot/restore logic. |
-| `SnapshotterRegistry` | Registry of type-specific snapshotters with fallback to structured clone. |
-| `FrameworkStateAdapter` | Interface for framework-specific state capture and restoration. |
-| `FrameworkAdapterRegistry` | Registry of framework adapters. |
-| `DeterminismController` | Freeze `Date.now()`, seed `Math.random()`, and mock `crypto.randomUUID` for deterministic replay. |
+| Export                     | Description                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| `StructuredCloneStrategy`  | Serialize state using `structuredClone` with error handling.                                      |
+| `Snapshotter<T>`           | Interface for custom snapshot/restore logic.                                                      |
+| `SnapshotterRegistry`      | Registry of type-specific snapshotters with fallback to structured clone.                         |
+| `FrameworkStateAdapter`    | Interface for framework-specific state capture and restoration.                                   |
+| `FrameworkAdapterRegistry` | Registry of framework adapters.                                                                   |
+| `DeterminismController`    | Freeze `Date.now()`, seed `Math.random()`, and mock `crypto.randomUUID` for deterministic replay. |
 
 ### AnnotationManager
 
 Collaborative annotations for post-hoc trace analysis.
 
-| Method | Description |
-|--------|-------------|
-| `add(annotation)` | Add a new annotation (spanId, content, author, severity?, tags?). |
-| `remove(id)` | Remove by ID. |
-| `update(id, updates)` | Update content, severity, or tags. |
-| `list(query?)` | List with optional filtering (spanId, author, severity, tags, contentContains). |
-| `getForSpan(spanId)` | Get all annotations for a specific span. |
-| `countBySeverity()` | Count annotations grouped by severity. |
-| `toEvents()` | Serialize annotations as trace events. |
-| `loadFromTrace(trace)` | Deserialize annotations from trace events. |
-| `clear()` | Remove all annotations. |
+| Method                 | Description                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------- |
+| `add(annotation)`      | Add a new annotation (spanId, content, author, severity?, tags?).               |
+| `remove(id)`           | Remove by ID.                                                                   |
+| `update(id, updates)`  | Update content, severity, or tags.                                              |
+| `list(query?)`         | List with optional filtering (spanId, author, severity, tags, contentContains). |
+| `getForSpan(spanId)`   | Get all annotations for a specific span.                                        |
+| `countBySeverity()`    | Count annotations grouped by severity.                                          |
+| `toEvents()`           | Serialize annotations as trace events.                                          |
+| `loadFromTrace(trace)` | Deserialize annotations from trace events.                                      |
+| `clear()`              | Remove all annotations.                                                         |
 
 ### TraceSummarizer
 
 Automatic trace summarization into human-readable reports.
 
-| Method | Description |
-|--------|-------------|
+| Method             | Description                                                                      |
+| ------------------ | -------------------------------------------------------------------------------- |
 | `summarize(trace)` | Generate `TraceSummaryReport` with description, stats, highlights, and concerns. |
 
 ## Replay Modes in Detail
 
 ### Stubbed (Default)
+
 Replays recorded LLM responses from the trace. Zero tokens, zero API calls. Fast and deterministic. Use for rapid iteration during development.
 
 ### Live
+
 Re-executes LLM calls against the actual provider. Requires interceptors from `@reaatech/agent-replay-interceptors`. Use for validating that code changes produce correct results.
 
 ### Partial
+
 Replays the first N steps with stubbed responses (zero cost), restores agent state from the checkpoint, then switches to live execution for the remaining steps. Ideal for debugging a specific portion of a long agent run.
 
 ### Diff
+
 Compares live LLM outputs against the recorded trace, detecting any divergence. Reports structural changes, semantic differences, and overall severity. Use in CI/CD to catch regressions before deployment.
 
 ## File Format

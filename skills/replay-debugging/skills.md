@@ -61,10 +61,10 @@ class PartialReplayDebugger {
   async debugFromCheckpoint(
     trace: Trace,
     checkpointId: string,
-    agentCode: AgentCode
+    agentCode: AgentCode,
   ): Promise<DebugResult> {
     // Load checkpoint state
-    const checkpoint = trace.checkpoints.find(cp => cp.id === checkpointId);
+    const checkpoint = trace.checkpoints.find((cp) => cp.id === checkpointId);
     if (!checkpoint) throw new Error('Checkpoint not found');
 
     // Restore state from checkpoint
@@ -191,7 +191,7 @@ class FixValidator {
   async validateFix(
     originalTrace: Trace,
     fixedAgentCode: AgentCode,
-    bugDescription: string
+    bugDescription: string,
   ): Promise<ValidationResult> {
     // 1. Reproduce original bug
     const originalResult = await this.reproduceBug(originalTrace, bugDescription);
@@ -227,7 +227,7 @@ class EdgeCaseTester {
   async testEdgeCases(
     baseTrace: Trace,
     agentCode: AgentCode,
-    variations: TraceVariation[]
+    variations: TraceVariation[],
   ): Promise<EdgeCaseReport> {
     const results: EdgeCaseResult[] = [];
 
@@ -251,7 +251,7 @@ class EdgeCaseTester {
     return {
       baseTrace: baseTrace.metadata.id,
       totalVariations: variations.length,
-      issuesFound: results.filter(r => r.issues.length > 0).length,
+      issuesFound: results.filter((r) => r.issues.length > 0).length,
       results,
     };
   }
@@ -270,7 +270,7 @@ class ConditionalDebugger {
 
     for (const span of trace.spans) {
       // Check if we should break
-      const shouldBreak = breakpoints.some(bp => this.matchesBreakpoint(span, bp));
+      const shouldBreak = breakpoints.some((bp) => this.matchesBreakpoint(span, bp));
 
       if (shouldBreak) {
         // Pause and inspect
@@ -358,7 +358,7 @@ class TimeTravelDebugger {
   }
 
   async goToCheckpoint(checkpointId: string): Promise<StateSnapshot> {
-    const checkpointIndex = this.history.findIndex(s => s.checkpoint?.id === checkpointId);
+    const checkpointIndex = this.history.findIndex((s) => s.checkpoint?.id === checkpointId);
 
     if (checkpointIndex === -1) {
       throw new Error('Checkpoint not found in history');
@@ -422,7 +422,7 @@ class VisualDebugger {
   createDebugView(trace: Trace): DebugView {
     return {
       timeline: {
-        spans: trace.spans.map(span => ({
+        spans: trace.spans.map((span) => ({
           id: span.id,
           name: span.name,
           kind: span.kind,
@@ -431,7 +431,7 @@ class VisualDebugger {
           status: span.status,
           errors: this.extractErrors(span),
         })),
-        checkpoints: trace.checkpoints.map(cp => ({
+        checkpoints: trace.checkpoints.map((cp) => ({
           id: cp.id,
           timestamp: cp.timestamp,
           state: cp.state,

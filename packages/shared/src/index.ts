@@ -33,12 +33,7 @@ export interface EnvironmentInfo {
 }
 
 export type SpanKind =
-  | 'llm_call'
-  | 'tool_call'
-  | 'agent_step'
-  | 'routing_decision'
-  | 'state_change'
-  | 'error';
+  'llm_call' | 'tool_call' | 'agent_step' | 'routing_decision' | 'state_change' | 'error';
 
 export interface Span {
   id: string;
@@ -62,12 +57,7 @@ export interface SpanLink {
 }
 
 export type EventType =
-  | 'request'
-  | 'response'
-  | 'error'
-  | 'state_snapshot'
-  | 'checkpoint'
-  | 'annotation';
+  'request' | 'response' | 'error' | 'state_snapshot' | 'checkpoint' | 'annotation';
 
 export interface Event {
   timestamp: number;

@@ -13,7 +13,7 @@ const trace = await storage.load('./my-trace.artrace.json');
 const orchestrator = new PartialReplayOrchestrator();
 const checkpointId = trace.checkpoints[0].id;
 
-const result = await orchestrator.partialReplay(trace, checkpointId, {}, async spans => {
+const result = await orchestrator.partialReplay(trace, checkpointId, {}, async (spans) => {
   // Your live agent code here
   return {
     trace,

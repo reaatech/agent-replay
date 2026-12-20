@@ -27,18 +27,18 @@ pnpm add @reaatech/agent-replay-integrations
 
 ## Supported Frameworks
 
-| Framework | Integration | Pattern | State Adapter |
-|-----------|-------------|---------|---------------|
-| LangChain | `createLangChainHandler()` | Callback handler | `langchainStateAdapter` |
-| LangGraph | `createLangGraphHooks()` | State machine hooks | `langgraphStateAdapter` |
+| Framework | Integration                | Pattern             | State Adapter           |
+| --------- | -------------------------- | ------------------- | ----------------------- |
+| LangChain | `createLangChainHandler()` | Callback handler    | `langchainStateAdapter` |
+| LangGraph | `createLangGraphHooks()`   | State machine hooks | `langgraphStateAdapter` |
 
 ## Quick Start
 
 ### LangChain
 
 ```typescript
-import { RecordingEngine } from "@reaatech/agent-replay-core";
-import { createLangChainHandler } from "@reaatech/agent-replay-integrations";
+import { RecordingEngine } from '@reaatech/agent-replay-core';
+import { createLangChainHandler } from '@reaatech/agent-replay-integrations';
 
 const engine = new RecordingEngine();
 const handler = createLangChainHandler({
@@ -46,7 +46,7 @@ const handler = createLangChainHandler({
   captureState: true,
 });
 
-const session = engine.startRecording({ name: "langchain-run" });
+const session = engine.startRecording({ name: 'langchain-run' });
 
 // Pass the handler to your LangChain invocation
 // Compatible with LangChain's BaseCallbackHandler interface
@@ -58,13 +58,13 @@ const trace = engine.stopRecording(session);
 ### LangGraph
 
 ```typescript
-import { RecordingEngine } from "@reaatech/agent-replay-core";
-import { createLangGraphHooks } from "@reaatech/agent-replay-integrations";
+import { RecordingEngine } from '@reaatech/agent-replay-core';
+import { createLangGraphHooks } from '@reaatech/agent-replay-integrations';
 
 const engine = new RecordingEngine();
 const hooks = createLangGraphHooks({
   recordingEngine: engine,
-  checkpointNodes: ["agent", "tools"],
+  checkpointNodes: ['agent', 'tools'],
 });
 
 // Wire hooks into your LangGraph execution lifecycle:
@@ -80,11 +80,8 @@ const hooks = createLangGraphHooks({
 Register state adapters for automated state capture and restoration:
 
 ```typescript
-import { FrameworkAdapterRegistry } from "@reaatech/agent-replay-core";
-import {
-  langchainStateAdapter,
-  langgraphStateAdapter,
-} from "@reaatech/agent-replay-integrations";
+import { FrameworkAdapterRegistry } from '@reaatech/agent-replay-core';
+import { langchainStateAdapter, langgraphStateAdapter } from '@reaatech/agent-replay-integrations';
 
 const registry = new FrameworkAdapterRegistry();
 registry.register(langchainStateAdapter);
@@ -110,22 +107,22 @@ const handler = createLangChainHandler({
 
 The handler interface with seven callback methods:
 
-| Method | When Called | Recorded As |
-|--------|------------|-------------|
-| `handleLLMStart(llm, prompts, runId)` | LLM invocation begins | `llm_call` span |
-| `handleLLMEnd(output, runId)` | LLM response received | Ends span with response event |
-| `handleToolStart(tool, runId)` | Tool execution begins | `tool_call` span |
-| `handleToolEnd(output, runId)` | Tool execution completes | Ends span with response event |
-| `handleChainStart(chain, inputs, runId)` | Chain step begins | `agent_step` span |
-| `handleChainEnd(outputs, runId)` | Chain step completes | Ends span with response event |
-| `handleError(error, runId)` | Error occurs anywhere | `error` span with stack trace |
+| Method                                   | When Called              | Recorded As                   |
+| ---------------------------------------- | ------------------------ | ----------------------------- |
+| `handleLLMStart(llm, prompts, runId)`    | LLM invocation begins    | `llm_call` span               |
+| `handleLLMEnd(output, runId)`            | LLM response received    | Ends span with response event |
+| `handleToolStart(tool, runId)`           | Tool execution begins    | `tool_call` span              |
+| `handleToolEnd(output, runId)`           | Tool execution completes | Ends span with response event |
+| `handleChainStart(chain, inputs, runId)` | Chain step begins        | `agent_step` span             |
+| `handleChainEnd(outputs, runId)`         | Chain step completes     | Ends span with response event |
+| `handleError(error, runId)`              | Error occurs anywhere    | `error` span with stack trace |
 
 #### `LangChainIntegrationConfig`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `recordingEngine` | `RecordingEngine` | (required) | The recording engine to capture into |
-| `captureState` | `boolean` | `false` | Create checkpoints after each LLM response |
+| Property          | Type              | Default    | Description                                |
+| ----------------- | ----------------- | ---------- | ------------------------------------------ |
+| `recordingEngine` | `RecordingEngine` | (required) | The recording engine to capture into       |
+| `captureState`    | `boolean`         | `false`    | Create checkpoints after each LLM response |
 
 #### `langchainStateAdapter`
 
@@ -145,26 +142,26 @@ Creates state machine hooks for recording graph execution.
 ```typescript
 const hooks = createLangGraphHooks({
   recordingEngine: engine,
-  checkpointNodes: ["agent", "tools"], // optional
+  checkpointNodes: ['agent', 'tools'], // optional
 });
 ```
 
 #### `LangGraphHooks`
 
-| Hook | When Called | Recorded As |
-|------|------------|-------------|
-| `beforeNode(nodeName, state, runId)` | Node execution begins | `agent_step` span with state snapshot |
-| `afterNode(nodeName, state, output, runId)` | Node execution completes | Ends span with output event; creates checkpoint if node is in `checkpointNodes` |
-| `onConditionalEdge(source, condition, target, runId)` | Conditional edge evaluated | `routing_decision` span with source, condition, and target |
-| `onComplete(finalState, runId)` | Graph execution completes | `state_change` span with final state snapshot |
-| `onError(nodeName, error, runId)` | Error in a node | `error` span with message and stack trace |
+| Hook                                                  | When Called                | Recorded As                                                                     |
+| ----------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------- |
+| `beforeNode(nodeName, state, runId)`                  | Node execution begins      | `agent_step` span with state snapshot                                           |
+| `afterNode(nodeName, state, output, runId)`           | Node execution completes   | Ends span with output event; creates checkpoint if node is in `checkpointNodes` |
+| `onConditionalEdge(source, condition, target, runId)` | Conditional edge evaluated | `routing_decision` span with source, condition, and target                      |
+| `onComplete(finalState, runId)`                       | Graph execution completes  | `state_change` span with final state snapshot                                   |
+| `onError(nodeName, error, runId)`                     | Error in a node            | `error` span with message and stack trace                                       |
 
 #### `LangGraphIntegrationConfig`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `recordingEngine` | `RecordingEngine` | (required) | The recording engine to capture into |
-| `checkpointNodes` | `string[]` | `[]` | Node names that should trigger automatic checkpoint creation |
+| Property          | Type              | Default    | Description                                                  |
+| ----------------- | ----------------- | ---------- | ------------------------------------------------------------ |
+| `recordingEngine` | `RecordingEngine` | (required) | The recording engine to capture into                         |
+| `checkpointNodes` | `string[]`        | `[]`       | Node names that should trigger automatic checkpoint creation |
 
 #### `langgraphStateAdapter`
 
@@ -189,7 +186,7 @@ No modifications to your agent's logic or framework code are required beyond wir
 
 ### LangChain with Callbacks
 
-```typescript
+````typescript
 import { createLangChainHandler } from "@reaatech/agent-replay-integrations";
 
 const handler = createLangChainHandler({ recordingEngine: engine });
@@ -214,7 +211,7 @@ const hooks = createLangGraphHooks({
 await hooks.beforeNode("agent", state, runId);
 // ... execute node ...
 await hooks.afterNode("agent", newState, output, runId);
-```
+````
 
 ## Related Packages
 

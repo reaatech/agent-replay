@@ -60,7 +60,7 @@ async function processTrace(traceId: string): Promise<Trace> {
 
 // ❌ Bad: Promise chains
 function processTrace(traceId: string): Promise<Trace> {
-  return traceStorage.load(traceId).then(trace => validateTrace(trace));
+  return traceStorage.load(traceId).then((trace) => validateTrace(trace));
 }
 ```
 

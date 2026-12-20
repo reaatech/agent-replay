@@ -117,7 +117,7 @@ class TraceRecorder {
   }
 
   private notifySpanCreated(span: Span): void {
-    this.observers.forEach(obs => obs.onSpanCreated(span));
+    this.observers.forEach((obs) => obs.onSpanCreated(span));
   }
 }
 ```
@@ -204,7 +204,7 @@ async function replay(trace: Trace, options: ReplayOptions = {}): Promise<Replay
 const result = await replay(trace, {
   mode: 'partial',
   checkpointId: 'cp-3',
-  onProgress: p => console.log(`Progress: ${p.percent}%`),
+  onProgress: (p) => console.log(`Progress: ${p.percent}%`),
 });
 ```
 
@@ -245,7 +245,7 @@ abstract class AgentReplayError extends Error {
   constructor(
     message: string,
     public code: string,
-    public cause?: Error
+    public cause?: Error,
   ) {
     super(message);
     this.name = this.constructor.name;
@@ -261,7 +261,7 @@ class TraceNotFoundError extends AgentReplayError {
 class InvalidTraceError extends AgentReplayError {
   constructor(
     message: string,
-    public validationErrors: ValidationError[]
+    public validationErrors: ValidationError[],
   ) {
     super(message, 'INVALID_TRACE');
   }
@@ -271,7 +271,7 @@ class ReplayFailedError extends AgentReplayError {
   constructor(
     message: string,
     public step: number,
-    public cause?: Error
+    public cause?: Error,
   ) {
     super(message, 'REPLAY_FAILED', cause);
   }
@@ -289,7 +289,7 @@ class TraceValidationError extends Error {
     public field: string,
     public expected: string,
     public actual: any,
-    public suggestions: string[]
+    public suggestions: string[],
   ) {
     super(message);
     this.name = 'TraceValidationError';
@@ -467,8 +467,8 @@ class TraceMigrator {
       ...trace,
       version: '2.0.0',
       metadata: this.migrateMetadata(trace.metadata),
-      spans: trace.spans.map(span => this.migrateSpan(span)),
-      checkpoints: trace.checkpoints?.map(cp => this.migrateCheckpoint(cp)) || [],
+      spans: trace.spans.map((span) => this.migrateSpan(span)),
+      checkpoints: trace.checkpoints?.map((cp) => this.migrateCheckpoint(cp)) || [],
     };
   }
 
