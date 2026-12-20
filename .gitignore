@@ -46,3 +46,5 @@ traces/
 
 # Development plan (local reference only)
 DEV_PLAN.md
+
+.turbo/
